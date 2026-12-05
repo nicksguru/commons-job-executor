@@ -57,35 +57,34 @@ Copy-paste-ready boilerplate for the classes of this module, one page per class 
 
 #### `guru.nicks.commons.job` — jobs
 
-| Class | Purpose |
-|---|---|
+| Class                                     | Purpose                                                                          |
+|-------------------------------------------|----------------------------------------------------------------------------------|
 | [Job](docs/guru/nicks/commons/job/Job.md) | Unit of work: a `Runnable` with a name (logs, statistics) and a concurrency flag |
 
 #### `guru.nicks.commons.job.exception` — exceptions
 
-| Class | Purpose |
-|---|---|
+| Class                                                                                   | Purpose                                                           |
+|-----------------------------------------------------------------------------------------|-------------------------------------------------------------------|
 | [JobExecutionException](docs/guru/nicks/commons/job/exception/JobExecutionException.md) | Signals a failed job or a duplicate start of a non-concurrent job |
 
 #### `guru.nicks.commons.job.impl` — implementations
 
-| Class | Purpose |
-|---|---|
+| Class                                                                                                | Purpose                                                                         |
+|------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
 | [AbstractJobExecutorServiceImpl](docs/guru/nicks/commons/job/impl/AbstractJobExecutorServiceImpl.md) | Base job executor: statistics, concurrency limits, log/security context cleanup |
 
 #### `guru.nicks.commons.job.service` — service interfaces
 
-| Class | Purpose |
-|---|---|
+| Class                                                                           | Purpose                                                                |
+|---------------------------------------------------------------------------------|------------------------------------------------------------------------|
 | [JobExecutorService](docs/guru/nicks/commons/job/service/JobExecutorService.md) | Executes jobs with statistics, concurrency limits, and error reporting |
 
 ## AI Tip
 
 Grab a 10% discount on **GLM Coding Plan**.
 
-🚀 Full support for 10+ top coding tools such as Claude Code, Cursor, Cline, Kilo Code, Roo Code, Sweep AI - starting at
-just $3 per month. **[Subscribe now](https://z.ai/subscribe?ic=FQFBJRY7RM)** and take advantage of the limited-time
-offer.
+🚀 Full support for 10+ top coding tools such as Claude Code, Cursor, Cline, Kilo Code, Roo Code.
+**[Subscribe now](https://z.ai/subscribe?ic=FQFBJRY7RM)** and take advantage of the limited-time offer.
 
 ![score](assets/glm47-score.png)
 
