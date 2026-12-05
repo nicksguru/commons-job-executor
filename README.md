@@ -51,6 +51,34 @@ To browse the API documentation, click [here](https://nicks.guru/commons/commons
 This software adheres to the BDD (Behavior-Driven Development) approach. See module usage examples in Cucumber
 test [scenarios](src/test/resources/cucumber/) and [steps](src/test/java/guru/nicks/cucumber/).
 
+### Usage Examples
+
+Copy-paste-ready boilerplate for the classes of this module, one page per class (docs mirror the package structure).
+
+#### `guru.nicks.commons.job` — jobs
+
+| Class | Purpose |
+|---|---|
+| [Job](docs/guru/nicks/commons/job/Job.md) | Unit of work: a `Runnable` with a name (logs, statistics) and a concurrency flag |
+
+#### `guru.nicks.commons.job.exception` — exceptions
+
+| Class | Purpose |
+|---|---|
+| [JobExecutionException](docs/guru/nicks/commons/job/exception/JobExecutionException.md) | Signals a failed job or a duplicate start of a non-concurrent job |
+
+#### `guru.nicks.commons.job.impl` — implementations
+
+| Class | Purpose |
+|---|---|
+| [AbstractJobExecutorServiceImpl](docs/guru/nicks/commons/job/impl/AbstractJobExecutorServiceImpl.md) | Base job executor: statistics, concurrency limits, log/security context cleanup |
+
+#### `guru.nicks.commons.job.service` — service interfaces
+
+| Class | Purpose |
+|---|---|
+| [JobExecutorService](docs/guru/nicks/commons/job/service/JobExecutorService.md) | Executes jobs with statistics, concurrency limits, and error reporting |
+
 ## AI Tip
 
 Grab a 10% discount on **GLM Coding Plan**.
