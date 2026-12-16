@@ -40,10 +40,13 @@ public abstract class AbstractJobExecutorServiceImpl implements JobExecutorServi
     protected static final String JOB_DURATION_FORMAT = "%.1fs";
 
     /**
-     * For each job instance running (possibly concurrently), contains a timestamp of its start.
+     * For each job name currently running (possibly concurrently), contains a timestamp of its start. Jobs are keyed
+     * by {@link Job#getName()}, not by identity, because the concurrency contract is per name: the scheduler may pass
+     * a NEW job instance on every tick (e.g. a lambda), and two instances with the same name are the same job from
+     * the concurrency-limit perspective.
      */
     @Getter(AccessLevel.PROTECTED)
-    private final Map<Job, Instant> jobStartInstant = new ConcurrentHashMap<>();
+    private final Map<String, Instant> jobStartInstant = new ConcurrentHashMap<>();
 
     /**
      * Lock to protect concurrent access to {@link #getJobStartInstant()} during concurrency constraint checks.
@@ -97,7 +100,7 @@ public abstract class AbstractJobExecutorServiceImpl implements JobExecutorServi
 
         LockUtils.withExclusiveLock(jobStartLock, () -> {
             // this method is atomic or not depending on the Map implementation
-            Instant existingStart = jobStartInstant.putIfAbsent(job, Instant.now());
+            Instant existingStart = jobStartInstant.putIfAbsent(job.getName(), Instant.now());
 
             if (existingStart != null) {
                 String message = String.format(Locale.US, JOB_ALREADY_RUNNING_MESSAGE,
@@ -132,7 +135,7 @@ public abstract class AbstractJobExecutorServiceImpl implements JobExecutorServi
      */
     protected void markJobAsRunning(Job job) {
         if (job.allowConcurrentExecution()) {
-            jobStartInstant.put(job, Instant.now());
+            jobStartInstant.put(job.getName(), Instant.now());
         }
         // else: already set by checkConcurrencyConstraints
     }
@@ -144,7 +147,7 @@ public abstract class AbstractJobExecutorServiceImpl implements JobExecutorServi
      */
     protected void markJobAsNotRunning(Job job) {
         LockUtils.withExclusiveLock(jobStartLock, () -> {
-            jobStartInstant.remove(job);
+            jobStartInstant.remove(job.getName());
             return null;
         });
     }
@@ -168,7 +171,7 @@ public abstract class AbstractJobExecutorServiceImpl implements JobExecutorServi
      * @return job duration (if job isn't marked as running, returns empty optional)
      */
     protected Optional<Duration> calculateJobDuration(Job job) {
-        return Optional.of(job)
+        return Optional.of(job.getName())
                 .map(jobStartInstant::get)
                 .map(instant -> Duration.between(instant, Instant.now()));
     }

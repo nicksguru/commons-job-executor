@@ -26,6 +26,17 @@ Feature: Job Executor Service
     When the job is executed
     Then the exception message should contain "Job 'TestJob' disallows concurrent execution"
 
+  Scenario: Concurrency guard is keyed by job name, not by job instance
+    Given a job named "NightlyJob" that disallows concurrent execution is already running
+    When another job instance with the name "NightlyJob" is executed
+    Then a JobExecutionException should be thrown
+    And the exception message should contain "Job 'NightlyJob' disallows concurrent execution"
+
+  Scenario: Jobs with different names don't interfere with each other
+    Given a job named "JobA" that disallows concurrent execution is already running
+    When another job instance with the name "JobB" is executed
+    Then no exception should be thrown
+
   Scenario Outline: Job execution with different configurations
     Given a job with name "<jobName>" that <jobOutcome>
     And the job <concurrencyConfig>
