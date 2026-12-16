@@ -38,7 +38,7 @@ public class JobExecutorServiceSteps {
 
     private AbstractJobExecutorServiceImpl jobExecutorService;
     private TestJob testJob;
-    private Map<Job, Instant> jobStartInstant;
+    private Map<String, Instant> jobStartInstant;
 
     @Before
     public void beforeEachScenario() {
@@ -85,7 +85,38 @@ public class JobExecutorServiceSteps {
 
     @Given("the job is already running")
     public void theJobIsAlreadyRunning() {
-        jobStartInstant.put(testJob, Instant.now().minusSeconds(60));
+        jobStartInstant.put(testJob.getName(), Instant.now().minusSeconds(60));
+    }
+
+    /**
+     * Models the documented behavior: the scheduler passes a NEW job instance on every tick. The map is keyed by job
+     * name, so a fresh instance of the SAME name must hit the concurrency guard.
+     */
+    @Given("a job named {string} that disallows concurrent execution is already running")
+    public void aJobNamedThatDisallowsConcurrentExecutionIsAlreadyRunning(String jobName) {
+        testJob = TestJob.builder()
+                .name(jobName)
+                .allowConcurrentExecution(false)
+                .throwException(false)
+                .build();
+        jobStartInstant.put(jobName, Instant.now().minusSeconds(60));
+    }
+
+    @When("another job instance with the name {string} is executed")
+    public void anotherJobInstanceWithNameIsExecuted(String jobName) {
+        // a new instance every tick - deliberately NOT the same object as the first one
+        var anotherInstance = TestJob.builder()
+                .name(jobName)
+                .allowConcurrentExecution(false)
+                .throwException(false)
+                .build();
+        assertThat(anotherInstance).isNotSameAs(testJob);
+
+        try {
+            jobExecutorService.execute(anotherInstance);
+        } catch (Exception e) {
+            textWorld.setLastException(e);
+        }
     }
 
     /**
@@ -143,7 +174,7 @@ public class JobExecutorServiceSteps {
 
     @Then("the job should be marked as not running after completion")
     public void theJobShouldBeMarkedAsNotRunningAfterCompletion() {
-        assertThat(jobStartInstant.containsKey(testJob))
+        assertThat(jobStartInstant.containsKey(testJob.getName()))
                 .as("job still running")
                 .isFalse();
     }
@@ -165,7 +196,7 @@ public class JobExecutorServiceSteps {
                 .as("last exception")
                 .isNull();
 
-        assertThat(jobStartInstant.containsKey(testJob))
+        assertThat(jobStartInstant.containsKey(testJob.getName()))
                 .as("job still running")
                 .isFalse();
     }
@@ -176,7 +207,7 @@ public class JobExecutorServiceSteps {
                 .as("last exception")
                 .isNotNull();
 
-        assertThat(jobStartInstant.containsKey(testJob))
+        assertThat(jobStartInstant.containsKey(testJob.getName()))
                 .as("job still running")
                 .isFalse();
     }
